@@ -1,0 +1,11 @@
+Aplique no banco a migração abaixo, como arquivo novo drizzle/migrations/0031_rep_travas_seguranca.sql, inteira e numa única transação. Ela só muda estrutura e permissões do módulo de Reparos Externos e não altera nenhum dado. Não altere mais nada no projeto, não mexa em Aplicação Direta nem em Análise de Estoque e não publique.
+
+Depois de aplicar, rode estas consultas e me mostre o resultado:
+  select tgname from pg_trigger t join pg_class c on c.oid = t.tgrelid where c.relname = 'rep_estado' and not tgisinternal order by 1;
+  select has_table_privilege('authenticated', 'public.rep_estado', 'delete') as usuario_apaga_linha;
+  select has_table_privilege('authenticated', 'public.reparo_central_reparos', 'insert') as central_antiga_gravavel;
+  select jsonb_array_length(dados -> 'reps') as reparos from rep_estado where id = 'pecem';
+
+Resultado esperado: 6 gatilhos (incluindo rep_estado_limitar_exclusao e rep_estado_proteger_orcamento), usuario_apaga_linha = false, central_antiga_gravavel = false e a mesma quantidade de reparos de antes.
+
+[COLE AQUI O CONTEÚDO INTEIRO DO ARQUIVO 0031_rep_travas_seguranca.sql]

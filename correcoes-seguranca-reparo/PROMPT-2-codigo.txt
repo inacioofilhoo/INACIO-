@@ -1,0 +1,23 @@
+Faça SOMENTE as duas mudanças abaixo, no módulo de Reparos Externos. Não altere nada da Aplicação Direta, da Análise de Estoque nem de outros módulos. Não altere public/reparos-externos.html. Não publique.
+
+1) Segredo próprio para os links do fornecedor (hoje a chave de serviço do Supabase é reutilizada como chave HMAC).
+   O segredo REP_LINK_SECRET já foi cadastrado nos segredos do projeto.
+   a. Em src/lib/reparo/fornecedor.functions.ts, na função identificarOrigem, troque process.env.SUPABASE_SERVICE_ROLE_KEY por process.env.REP_LINK_SECRET. Se o segredo não existir, continue lançando new Error(ERRO_LINK), como hoje.
+   b. Em src/lib/reparos-externos/link.functions.ts, em criarLinkReparoExterno:
+      - const segredo = process.env.REP_LINK_SECRET (obrigatório; se faltar, lance "Não foi possível criar o link do fornecedor.");
+      - const legado = process.env.SUPABASE_SERVICE_ROLE_KEY (opcional, só para reaproveitar links criados antes desta mudança);
+      - no bloco "if (data.reutilizar)", procure primeiro com o segredo novo e, se não achar e houver legado, procure com o legado:
+        const igual = (await acharLinkReutilizavel(segredo, data.repId, ativos, sha256)) ?? (legado ? await acharLinkReutilizavel(legado, data.repId, ativos, sha256) : null);
+      - o token novo passa a ser derivado só com o segredo novo: derivarToken(segredo, data.repId, (existentes ?? []).length).
+      - acima do uso do legado, deixe o comentário: "Compatibilidade com links criados antes de 01/12/2026. Remover depois de 31/12/2026."
+   c. Ajuste ou crie testes para: token derivado com o segredo novo; link antigo derivado com o legado continua sendo reaproveitado; sem REP_LINK_SECRET a criação do link falha.
+
+2) Limite de uploads por link do fornecedor (hoje quem tem um link válido pode pedir URLs de upload sem limite, 10 MB cada).
+   Em src/lib/reparos-externos/link.functions.ts, em solicitarUploadReparoExterno, logo depois de carregarLinkExterno e antes de criar a URL assinada:
+      const { data: existentes, error: erroLista } = await supabaseAdmin.storage.from("reparo-anexos").list("externo/" + link.id, { limit: 20 });
+      if (erroLista) throw new Error(ERRO_DADOS_FORNECEDOR);
+      if ((existentes?.length ?? 0) >= 10) throw new Error(ERRO_LIMITE_FORNECEDOR);
+   Importe ERRO_LIMITE_FORNECEDOR de "@/lib/reparo/fornecedor-seguranca" (ele já é aceito por erroPublicoDeExcecao).
+   Crie um teste para o 11º pedido de upload ser recusado com "Limite atingido.".
+
+Ao final: rode a verificação de tipos, todos os testes e o build, e me diga o resultado de cada um e a lista exata de arquivos alterados.
