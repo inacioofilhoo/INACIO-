@@ -30,7 +30,7 @@ Para reabrir: aprovar o diagnóstico temporário descrito em `.lovable/plan.md` 
 |---|---|---|
 | Administrador reserva | Euller incluído em `rep_admins` e com o papel de gestor, por consulta direta no banco | **Feito** e conferido |
 | Backup dos arquivos | Migração 0032: histórico de 180 dias para os arquivos de escopo. Roteiro do backup mensal em `BACKUP.md` (o app já tem "Baixar backup (.json)", que inclui os arquivos) | **Feito** no banco. O backup mensal depende de um administrador rodar e de a TI indicar a pasta. |
-| Revisão do HTML do Raphael | Leaflet servido do próprio site, `esc()` no nº da PR, `postMessage` restrito à origem, CSP com hashes e Euller nos textos. Testado no Chromium: 15 telas iguais e ataque de XSS bloqueado. Relatório em `html-raphael/RELATORIO-RAPHAEL.md` | **Aplicado** no commit `a08ddf7`, ainda não publicado |
+| Revisão do HTML do Raphael | Leaflet servido do próprio site, `esc()` no nº da PR, `postMessage` restrito à origem, CSP com hashes e Euller nos textos. Testado no Chromium: 15 telas iguais e ataque de XSS bloqueado. Relatório em `html-raphael/RELATORIO-RAPHAEL.md` | **Publicado** em 02/12 (deploy `2f9b51b0`, commit `a08ddf7`), falta o teste no site real |
 | Processo de mudança | `PROCESSO-DE-MUDANCA.md`, com as mesmas regras gravadas no Knowledge do projeto no Lovable | **Feito** |
 | Homologação | O rascunho do Lovable usa o banco de produção e não isola nada. A cópia com banco próprio foi recusada por enquanto. O rascunho de teste foi descartado. | **Pendente**, decisão da TI |
 
