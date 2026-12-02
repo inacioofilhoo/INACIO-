@@ -15,6 +15,15 @@ Créditos gastos: cerca de 4,6 mais o custo da migração.
 
 **Publicação em 02/12 (deploy `438c34c1`), feita com autorização do Inácio.** O teste da página pública mostrou "Link inválido ou expirado." e gravou 3 tentativas, às 12:53:01, 12:53:08 e 12:53:12 UTC. A página pública funciona. Cada tentativa virou uma linha separada, com 1 tentativa cada: **a hospedagem não entrega o IP verificável (`request.cf`) e o bloqueio por origem está desligado.** Este é o único item de segurança do código que continua aberto.
 
+**Risco aceito pelo Inácio em 02/12/2026.** O token do link tem 256 bits aleatórios, então adivinhar um link é inviável mesmo sem limite de tentativas. O limite de 10 uploads e de 5 propostas por link continua valendo.
+
+O Lovable investigou (1 crédito, sem alterar código; só gravou `.lovable/plan.md`, commit `d45cada`):
+- o `getRequest()` devolve o mesmo Request que o servidor recebe, então o `cf` já chega ausente ao app;
+- a produção usa o preset `cloudflare-module` ou o `lovable-fetch-bundle`, e não dá para saber qual sem um diagnóstico em produção;
+- não está confirmado se o cabeçalho `cf-connecting-ip` pode ser forjado nessa hospedagem.
+
+Para reabrir: aprovar o diagnóstico temporário descrito em `.lovable/plan.md` no projeto. São 2 publicações e cerca de 3 a 6 créditos.
+
 ## 1. O que a conferência mostrou
 
 | Risco | Situação real | O que fazer |
