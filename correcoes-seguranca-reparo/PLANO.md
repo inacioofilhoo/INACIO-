@@ -2,6 +2,17 @@
 
 Revisão de 01/12/2026, feita só com leitura no projeto warehousepecem (commit `4fcad8a`) e no banco real. Nada foi alterado no app nem no banco.
 
+## Execução em 02/12/2026
+
+| Etapa | Commit no Lovable | Situação |
+|---|---|---|
+| Migração 0031 no banco real | `33dc467` | **Aplicada e conferida** com consultas só de leitura: 6 gatilhos, ninguém apaga a linha inteira, Central antiga só leitura, 149 reparos e 42 aprovados intactos. **Já vale em produção**, porque o banco é o mesmo. |
+| Correção indevida do Lovable na ponte (`m.data ?? {}`) | `33dc467` | Desfeita em `d5b54ce` |
+| Segredo `REP_LINK_SECRET` | sem commit | Gerado pela ferramenta do Lovable, com 64 caracteres. O valor não passou pelo chat. |
+| Código: segredo próprio, limite de 10 uploads, recusa de dados vazios | `d5b54ce` | Diff conferido. Tipos sem erro e build ok. Testes: 191 aprovados, 2 falhas antigas de cadastro público e 98 pulados. **Falta publicar.** |
+
+Créditos gastos: cerca de 4,6 mais o custo da migração.
+
 ## 1. O que a conferência mostrou
 
 | Risco | Situação real | O que fazer |
