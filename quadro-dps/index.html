@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quadro com DPS</title>
+<meta name="claude:search" content="Modelo 3D interativo de um quadro de distribuição residencial com DR e dez disjuntores, mostrando onde ligar dois DPS classe II. Dá para girar, abrir a porta, tirar o espelho e tocar em cada peça e fio para ver a função, com passo a passo que destaca cada ligação. Inclui especificação do DPS e lista de compras. Também chamado de protetor de surto, quadro de luz ou QDC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday technical guide, calm and exact
+   IDEA the wiring sheet an electrician tapes inside the panel door
+   PICTURE the panel itself in 3D, open, new DPS wires glowing
+   COLOUR white ground, ink, label red for what is new, panel blue support
+   TYPE Archivo 800 + Inter
+   LAYOUT laptop: 3D wide left, steps column right; phone: title, 3D, steps */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#15171a,#eef0f2);--mute:light-dark(#5a6067,#a4aab1);--line:light-dark(#e2e4e7,#2a2e34);--red:light-dark(#c8231a,#ff6a5c);--blue:light-dark(#1a4fa0,#86adff);--stage:light-dark(#e9ebed,#1b1e22);--panel:light-dark(#f5f6f7,#181b1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.4vw,52px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,32px);font-weight:800;margin-bottom:16px;text-wrap:balance}
+h3{font-size:18px;font-weight:600;margin-bottom:4px}
+.top{padding-bottom:18px}
+.lead{font-size:17px;max-width:68ch;margin:14px 0 6px}
+.lead b{color:var(--red)}
+.note{font-size:13px;color:var(--mute);margin:0}
+.stage{padding-top:0}
+.grid{display:grid;gap:18px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) 360px}}
+#view{position:relative;height:clamp(420px,66vh,640px);background:var(--stage);border-radius:10px;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ov line{stroke:var(--ink);stroke-width:1.2;opacity:.55}
+#ov line.n{stroke:var(--red);opacity:.9}
+#lbls{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;left:0;top:0;padding:3px 8px;border-radius:5px;background:var(--bg);color:var(--ink);font:600 13px/1.3 Inter,sans-serif;white-space:nowrap;box-shadow:0 0 0 1px var(--line)}
+.lb.n{background:var(--red);color:#fff;box-shadow:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;padding:24px;text-align:center}
+.bar{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.bar button{pointer-events:auto}
+button{font:600 14px/1 Inter,sans-serif;min-height:40px;padding:0 13px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
+@media(max-width:600px){.hint{display:none}.bar button{min-height:36px;padding:0 10px;font-size:13px}}
+aside{display:flex;flex-direction:column;gap:14px}
+#info{background:var(--panel);border-radius:10px;padding:16px 18px;min-height:132px}
+#info p{margin:4px 0 0;font-size:15px}
+#info .tag{display:inline-block;font:600 12px/1 Inter,sans-serif;color:#fff;background:var(--red);padding:4px 7px;border-radius:4px;margin-bottom:8px}
+#steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:s}
+#steps button{display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 10px;width:100%;text-align:left;padding:10px 12px;min-height:44px;font-weight:400;line-height:1.45;counter-increment:s}
+#steps button::before{content:counter(s);grid-row:span 2;width:26px;height:26px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font:800 14px/1 Archivo,sans-serif;box-shadow:0 0 0 1px var(--line)}
+#steps button b{font-weight:600;font-size:15px}
+#steps button span{font-size:14px;color:var(--mute)}
+#steps button[aria-pressed=true]{background:var(--panel);color:var(--ink);border-color:var(--red)}
+#steps button[aria-pressed=true]::before{background:var(--red);color:#fff;box-shadow:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:10px 0 0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.legend i{width:22px;height:6px;border-radius:3px;display:inline-block}
+.checks{display:grid;gap:22px}
+@media(min-width:760px){.checks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.checks div{border-top:3px solid var(--ink);padding-top:12px}
+.checks div.w{border-color:var(--red)}
+.checks p{margin:6px 0 0;font-size:15px}
+.alt{background:var(--panel)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td:first-child{font-weight:600}
+.nw{white-space:nowrap}
+.two{display:grid;gap:clamp(24px,4vw,56px)}
+@media(min-width:980px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.src{font-size:14px;color:var(--mute)}
+.src a{color:var(--blue)}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:400}.stack td:first-child::before{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Seu quadro com DPS, fio a fio</h1>
+<p class="lead">Para este quadro (DR 2P de 25 A e dez disjuntores de 1 polo, ou seja, fase + neutro): <b>2 DPS classe II, 275 V, 20/40 kA</b>, no espaço livre à direita do trilho. Eles pegam fase e neutro <b>na entrada do DR, antes dele</b>, e descarregam na barra de terra. Gire o modelo, abra a tampa e toque em qualquer peça ou fio.</p>
+<p class="note">Modelo feito a partir da foto. Por onde os cabos de entrada chegam e onde ficam as barras de neutro e terra são suposições: confira no seu quadro.</p>
+</div></header>
+
+<section class="band stage"><div class="wrap grid">
+<div>
+<div id="view">
+<canvas id="cv" aria-label="Modelo 3D do quadro de distribuição"></canvas>
+<svg id="ov"></svg><div id="lbls"></div>
+<div id="load">Carregando o modelo 3D…</div>
+<div class="bar">
+<button id="bPorta" aria-pressed="true">Porta aberta</button>
+<button id="bEsp" aria-pressed="true">Sem espelho</button>
+<button id="bLb" aria-pressed="true">Rótulos</button>
+<button id="bNew">Destacar novos</button>
+<button id="bCam">Vista frontal</button>
+</div>
+<div class="hint">Arraste para girar · pinça ou roda para zoom · toque numa peça</div>
+</div>
+<ul class="legend">
+<li><i style="background:#1d1d1f"></i>Fase de entrada</li>
+<li><i style="background:#3d8fe0"></i>Neutro (azul-claro)</li>
+<li><i style="background:#1f9d4c"></i>Terra (verde)</li>
+<li><i style="background:#c8261c"></i>Fase dos circuitos</li>
+<li><i style="background:#f2c230"></i>Brilho = ligação nova</li>
+</ul>
+</div>
+<aside>
+<div id="info" aria-live="polite"><span class="tag">Novo</span><h3 id="it">Dois DPS e quatro cabos</h3><p id="id">Só isso muda no quadro: um DPS para a fase, um para o neutro, dois jumpers vindos da entrada do DR e dois cabos de terra curtos. Toque num passo abaixo para ver cada ligação acesa no modelo.</p></div>
+<ol id="steps"></ol>
+</aside>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Confira três coisas antes de comprar</h2>
+<div class="checks">
+<div class="w"><h3>Existe terra de verdade?</h3><p>Procure um cabo verde ou verde-amarelo chegando ao quadro e uma barra de terra ligada a uma haste enterrada. Sem aterramento o DPS não tem para onde mandar o surto e não protege nada. Nesse caso, faça o aterramento primeiro.</p></div>
+<div><h3>Uma ou duas fases?</h3><p>DR de 2 polos e disjuntores de 1 polo indicam fase + neutro: 2 DPS. Se chegarem duas fases e neutro (DR de 4 polos, disjuntores de 2 polos no ar ou chuveiro), são 3 DPS, um por fase e um no neutro.</p></div>
+<div class="w"><h3>Qual é o disjuntor geral?</h3><p>Fica no padrão, junto ao medidor. Ele protege o DPS por trás: o manual do DPS dá o valor máximo permitido; se o geral passar disso, ponha um disjuntor 2P só para os DPS. E atenção: seu DR é de 25 A. Se o geral for maior (40 A é comum), o DR pode trabalhar sobrecarregado; vale trocar por um DR de corrente igual ou maior que a do geral, mantendo 30 mA.</p></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<h2>Especificação do DPS</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Parâmetro</th><th>Compre</th><th>Por quê</th></tr></thead>
+<tbody>
+<tr><td>Classe</td><td class="nw">II (Tipo 2)</td><td>É a classe para quadro de distribuição, contra surtos que chegam pela rede.</td></tr>
+<tr><td>Uc (tensão máx. contínua)</td><td class="nw">275 V~</td><td>Fica acima da tensão fase-neutro, seja 127 V ou 220 V. Se sua casa for esquema TT com 220 V fase-neutro, peça ao eletricista para conferir a Uc mínima na NBR 5410.</td></tr>
+<tr><td>In (corrente nominal)</td><td class="nw">20 kA (8/20 µs)</td><td>Padrão comercial para residência.</td></tr>
+<tr><td>Imax</td><td class="nw">40 kA</td><td>Maior surto que ele aguenta uma vez sem falhar.</td></tr>
+<tr><td>Up (nível de proteção)</td><td class="nw">≤ 1,5 kV</td><td>É a tensão que ainda passa para os aparelhos: quanto menor, melhor.</td></tr>
+<tr><td>Montagem</td><td>Trilho DIN, 1 módulo (≈ 18 mm)</td><td>Sobram cerca de 4 módulos no seu trilho. Confira a largura antes de comprar.</td></tr>
+<tr><td>Indicador</td><td>Janela de estado</td><td>Mostra quando o DPS se sacrificou e precisa ser trocado.</td></tr>
+<tr><td>Quantidade</td><td class="nw">2 (ou 3)</td><td>Fase + neutro. Três se houver duas fases.</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h2>Lista de compras</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Item</th><th>Qtd.</th><th>Detalhe</th></tr></thead>
+<tbody>
+<tr><td>DPS classe II 275 V, 20/40 kA, trilho DIN</td><td class="nw">2</td><td>Marcas como Clamper, Steck, WEG ou Schneider.</td></tr>
+<tr><td>Cabo flexível 750 V preto</td><td class="nw">1 m</td><td>Mesma bitola do cabo de fase de entrada (está impresso no cabo). Nunca menos de 4 mm².</td></tr>
+<tr><td>Cabo flexível 750 V azul-claro</td><td class="nw">1 m</td><td>Mesma bitola do neutro de entrada.</td></tr>
+<tr><td>Cabo flexível 750 V verde ou verde-amarelo</td><td class="nw">1 m</td><td>4 mm² ou mais, para ligar os DPS à barra de terra.</td></tr>
+<tr><td>Terminal tubular duplo</td><td class="nw">2</td><td>Para dois cabos da bitola de entrada: une entrada + jumper no mesmo borne do DR.</td></tr>
+<tr><td>Terminal tubular simples</td><td class="nw">6</td><td>Nas pontas que vão aos DPS e à barra de terra.</td></tr>
+<tr><td>Alicate crimpador de terminal tubular</td><td class="nw">1</td><td>Se ainda não tiver.</td></tr>
+<tr><td>Detector de tensão ou multímetro</td><td class="nw">1</td><td>Para confirmar que está desligado antes de tocar nos bornes.</td></tr>
+<tr><td>Barra de terra com parafusos</td><td class="nw">se faltar</td><td>Só se o quadro não tiver uma.</td></tr>
+<tr><td>Disjuntor 2P de retaguarda</td><td class="nw">se preciso</td><td>Só se o geral passar do máximo indicado no manual do DPS.</td></tr>
+<tr><td>Kit de aterramento</td><td class="nw">se faltar</td><td>Haste cobreada 5/8" × 2,4 m, conector, caixa de inspeção e cabo verde da mesma bitola da fase de entrada.</td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="src">Ligar na entrada do DR significa mexer em bornes que só desligam no padrão. Se você não tiver certeza de onde fica o geral ou de como está o aterramento, chame um eletricista: o serviço é curto. Referências: <a href="https://www.osetoreletrico.com.br/a-protecao-contra-surtos-nas-instalacoes-eletricas-posicionamento-do-dps-no-primeiro-nivel-de-protecao-da-instalacao/">O Setor Elétrico, posicionamento do DPS</a> · <a href="https://www.se.com/br/pt/work/local-content/dps-dispositivo-protecao-contra-surtos">Schneider, o que é DPS</a> · <a href="https://engehall.com.br/dps-para-que-serve-e-o-que-e/">Engehall, quando o DPS é obrigatório</a>.</p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const NEW=['dpsF','dpsN','jF','jN','tF','tN'];
+const BRK=[[16,'Cozinha'],[16,'Iluminação'],[16,'Quarto 1'],[16,'Sala'],[16,'Lavanderia'],[20,'sem etiqueta'],[20,'Ar-condicionado 1'],[20,'sem etiqueta'],[20,'sem etiqueta'],[16,'sem etiqueta']];
+const INFO={
+ eletro:['Eletroduto de entrada','Por onde, neste modelo, chegam fase, neutro e terra vindos do padrão. No seu quadro podem chegar por outro lado.'],
+ entF:['Fase de entrada','Vem do disjuntor geral no padrão e entra no borne de cima, lado L, do DR. O jumper do DPS da fase sai deste mesmo borne, unido num terminal tubular duplo.'],
+ entN:['Neutro de entrada','Azul-claro. Entra no borne de cima, lado N, do DR. O jumper do DPS do neutro sai deste mesmo borne.'],
+ entT:['Terra de entrada','Verde ou verde-amarelo, vindo da haste de aterramento direto para a barra de terra. Sem ele o DPS não funciona.'],
+ dr:['DR 2P, 25 A, 30 mA','Interruptor diferencial residual. Os DPS ligam antes dele, nos bornes de entrada: ligados depois, cada surto desviado para o terra faria o DR desarmar e poderia danificá-lo.'],
+ drOut:['Saída do DR','Fase e neutro já protegidos pelo DR. A fase sobe até o pente dos disjuntores; o neutro desce para a barra de neutro. O DPS não liga aqui.'],
+ pente:['Barramento pente','Leva a fase da saída do DR para a entrada de todos os disjuntores. No seu quadro pode ser um pente ou jumpers de cabo.'],
+ circ:['Cabos dos circuitos','Saem para tomadas e luzes: fase (vermelho) de cada disjuntor, neutro (azul) da barra de neutro e terra (verde) da barra de terra. Nada muda aqui.'],
+ barN:['Barra de neutro','Recebe o neutro da saída do DR e distribui aos circuitos. O DPS do neutro não liga aqui, porque ela fica depois do DR.'],
+ barT:['Barra de terra','Recebe o terra da haste, os terras dos circuitos e o borne de baixo dos dois DPS. Se não houver uma, instale.'],
+ dpsF:['DPS 1, da fase (novo)','Classe II, Uc 275 V, In 20 kA, Imax 40 kA. Borne de cima: fase vinda da entrada do DR. Borne de baixo: terra.'],
+ dpsN:['DPS 2, do neutro (novo)','Igual ao da fase. Borne de cima: neutro vindo da entrada do DR. Borne de baixo: terra.'],
+ jF:['Jumper da fase (novo)','Cabo preto, mesma bitola da fase de entrada. Do borne L de entrada do DR até o borne de cima do DPS 1, junto com o cabo de entrada num terminal tubular duplo.'],
+ jN:['Jumper do neutro (novo)','Cabo azul-claro, mesma bitola do neutro de entrada. Do borne N de entrada do DR até o borne de cima do DPS 2.'],
+ tF:['Terra do DPS 1 (novo)','Verde, 4 mm² ou mais, curto e reto até a barra de terra. Jumper + terra devem somar até 50 cm.'],
+ tN:['Terra do DPS 2 (novo)','Verde, 4 mm² ou mais, curto e reto até a barra de terra. Jumper + terra devem somar até 50 cm.'],
+ esp:['Espelho (tampa interna)','Placa que esconde os bornes. Solte os parafusos dos cantos para tirar, sempre com o geral desligado.'],
+ porta:['Porta do quadro','Abre para o lado direito, como na foto.'],
+ trilho:['Trilho DIN','Onde DR, disjuntores e DPS encaixam. Os DPS vão no espaço livre da direita.'],
+ caixa:['Caixa de embutir','A caixa do quadro, presa na parede.']
+};
+BRK.forEach(([a,n],i)=>{INFO['b'+i]=['Disjuntor '+(i+1)+': C'+a+', '+n,'Curva C, '+a+' A. Recebe a fase do pente por cima e manda para o circuito por baixo. Não muda com o DPS.']});
+const STEPS=[
+ {t:'Desligue no padrão',d:'Desligue o disjuntor geral no medidor. Desligar o DR não basta: os bornes de entrada dele continuam energizados. Confirme sem tensão entre fase, neutro e terra.',k:['entF','entN','eletro']},
+ {t:'Ache o terra',d:'Localize a barra de terra e o cabo verde que vem da haste. Se não existir, pare: o aterramento vem antes do DPS.',k:['barT','entT']},
+ {t:'Fixe os DPS no trilho',d:'Encaixe os dois no espaço livre à direita, lado a lado. Borne de cima: linha. Borne de baixo: terra.',k:['dpsF','dpsN']},
+ {t:'Fase: entrada do DR → DPS 1',d:'Solte a fase do borne L de entrada do DR, crimpe com o jumper preto num terminal duplo, recoloque e leve o jumper ao borne de cima do DPS 1.',k:['jF','entF','dpsF']},
+ {t:'Neutro: entrada do DR → DPS 2',d:'Mesmo processo no borne N de entrada, com jumper azul-claro até o DPS 2. Confira a marcação N no seu DR; no modelo ele está à direita.',k:['jN','entN','dpsN']},
+ {t:'Terra: DPS → barra de terra',d:'Do borne de baixo de cada DPS, cabo verde até a barra de terra. Jumper + terra de cada DPS somam até 50 cm, sem sobras enroladas.',k:['tF','tN','barT']},
+ {t:'Religue e teste',d:'Aperte os bornes com o torque do manual, recoloque o espelho e religue o geral. A janela dos DPS deve indicar normal. Aperte TESTE no DR: ele tem que desarmar.',k:NEW.concat(['dr'])}
+];
+let hl=new Set(NEW),soft=true;
+const stepsEl=$('#steps');
+stepsEl.innerHTML=STEPS.map((s,i)=>'<li><button data-i="'+i+'" aria-pressed="false"><b>'+s.t+'</b><span>'+s.d+'</span></button></li>').join('');
+const info=(k,isNew)=>{const v=INFO[k];if(!v)return;$('#it').textContent=v[0];$('#id').textContent=v[1];$('#info .tag').style.display=isNew?'':'none'};
+const clearSteps=()=>stepsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+stepsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=STEPS[+b.dataset.i];clearSteps();b.setAttribute('aria-pressed','true');hl=new Set(s.k);soft=false;$('#it').textContent=s.t;$('#id').textContent=s.d;$('#info .tag').style.display='none'});
+$('#bNew').addEventListener('click',()=>{clearSteps();hl=new Set(NEW);soft=true;$('#it').textContent='Dois DPS e quatro cabos';$('#id').textContent='Só isso muda no quadro: um DPS para a fase, um para o neutro, dois jumpers vindos da entrada do DR e dois cabos de terra curtos.';$('#info .tag').style.display=''});
+
+const init=()=>{
+const T=THREE,view=$('#view'),cv=$('#cv'),ov=$('#ov'),NS='http://www.w3.org/2000/svg';
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;
+const S=new T.Scene();
+const cam=new T.PerspectiveCamera(35,1,1,400);
+const ctl=new T.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.minDistance=16;ctl.maxDistance=150;
+S.add(new T.HemisphereLight(0xffffff,0x8a9099,.8));
+const L=new T.DirectionalLight(0xffffff,.8);L.position.set(-25,35,60);L.castShadow=true;L.shadow.mapSize.set(2048,2048);
+Object.assign(L.shadow.camera,{left:-40,right:40,top:32,bottom:-32,near:1,far:160});L.shadow.bias=-.0006;S.add(L);
+const pick=[];
+const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:0},o||{}));
+const add=(g,m,x,y,z,k,par)=>{const me=new T.Mesh(g,m);me.position.set(x,y,z);me.castShadow=me.receiveShadow=true;(par||S).add(me);if(k){me.userData.k=k;pick.push(me)}return me};
+const box=(w,h,d,c,x,y,z,k,par)=>add(new T.BoxGeometry(w,h,d),typeof c==='number'?mat(c):c,x,y,z,k,par);
+const screwG=new T.CylinderGeometry(.3,.3,.22,14);
+const screw=(x,y,z,k,par)=>{const s=add(screwG,mat(0xb9bec4,{metalness:.7,roughness:.3}),x,y,z,k,par);s.rotation.x=Math.PI/2;return s};
+const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');fn(g,w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t};
+const txt=(g,s,f,c,x,y)=>{g.fillStyle=c;g.font=f;g.textAlign='center';g.fillText(s,x,y)};
+const WH=0xf2f2ef;
+// caixa, parede, moldura
+box(44,26,.6,WH,0,0,-.3,'caixa');
+box(44,.6,9.8,WH,0,13.3,4.6,'caixa');box(44,.6,9.8,WH,0,-13.3,4.6,'caixa');
+box(.6,27.2,9.8,WH,-22.3,0,4.6,'caixa');box(.6,27.2,9.8,WH,22.3,0,4.6,'caixa');
+box(24,.64,3.2,0x2b2e33,-4,-13.3,4.4,'caixa');
+const rect=(w,h)=>{const s=new T.Shape();s.moveTo(-w/2,-h/2);s.lineTo(w/2,-h/2);s.lineTo(w/2,h/2);s.lineTo(-w/2,h/2);s.closePath();return s};
+const hole=(w,h,cy)=>{const p=new T.Path();p.moveTo(-w/2,cy-h/2);p.lineTo(-w/2,cy+h/2);p.lineTo(w/2,cy+h/2);p.lineTo(w/2,cy-h/2);p.closePath();return p};
+const plate=(w,h,hw,hh,cy,d,m,z,k,par)=>{const s=rect(w,h);s.holes.push(hole(hw,hh,cy));return add(new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}),m,0,0,z,k,par)};
+plate(140,96,48.4,30.4,0,.3,mat(0xe6e3dd,{roughness:.9}),9.5,null);
+plate(48.6,30.6,44,26,0,.8,mat(WH),9.4,'caixa');
+box(40,3.5,.8,mat(0xb6bac0,{metalness:.6,roughness:.35}),0,0,1.6,'trilho');
+// dispositivos
+const brkTex=a=>tex(96,240,(g,w,h)=>{g.fillStyle='#f6f6f3';g.fillRect(0,0,w,h);g.fillStyle='#1a4fa0';g.fillRect(0,0,w,34);txt(g,'TDJ3','600 15px Inter,sans-serif','#fff',w/2,23);txt(g,'C'+a,'800 30px Archivo,sans-serif','#15171a',w/2,76);g.fillStyle='#c62828';g.fillRect(w/2-8,88,16,10)});
+const drTex=tex(192,240,(g,w,h)=>{g.fillStyle='#ecece8';g.fillRect(0,0,w,h);g.fillStyle='#1a4fa0';g.fillRect(96,0,96,34);txt(g,'TDR 2P','600 15px Inter,sans-serif','#fff',144,23);g.fillStyle='#f39c12';g.fillRect(14,14,50,30);txt(g,'TESTE','600 12px Inter,sans-serif','#15171a',39,62);txt(g,'25 A','800 28px Archivo,sans-serif','#15171a',144,76);txt(g,'30 mA','600 17px Inter,sans-serif','#15171a',144,100)});
+const dpsTex=tex(96,240,(g,w,h)=>{g.fillStyle='#fafafa';g.fillRect(0,0,w,h);g.fillStyle='#c8231a';g.fillRect(0,0,w,34);txt(g,'DPS','800 18px Archivo,sans-serif','#fff',w/2,24);txt(g,'275 V~','600 15px Inter,sans-serif','#15171a',w/2,62);txt(g,'20/40 kA','600 14px Inter,sans-serif','#15171a',w/2,84);txt(g,'Classe II','400 13px Inter,sans-serif','#444',w/2,104);g.fillStyle='#22a84a';g.fillRect(w/2-14,150,28,22);txt(g,'OK','600 11px Inter,sans-serif','#fff',w/2,166)});
+const dev=(x,w,k,t,bc,hc,poles)=>{
+ box(w-.08,8.6,4.6,bc,x,0,4.3,k);box(w-.08,4.6,1.4,bc,x,0,7.3,k);
+ add(new T.PlaneGeometry(w-.14,4.5),new T.MeshStandardMaterial({map:t,roughness:.7}),x,0,8.01,k);
+ if(hc!=null)box(Math.min(w*.6,2.2),1.3,.9,hc,x,-.75,8.45,k);
+ poles.forEach(p=>{screw(p,3.4,6.66,k);screw(p,-3.4,6.66,k)});
+};
+const DRX=-12.7,DRL=-13.6,DRN=-11.8,bx=i=>-10+1.8*i,DF=8.1,DN=9.9;
+dev(DRX,3.6,'dr',drTex,0xecece8,0x2b2e33,[DRL,DRN]);
+BRK.forEach(([a],i)=>dev(bx(i),1.8,'b'+i,brkTex(a),0xf6f6f3,0x1f56b8,[bx(i)]));
+dev(DF,1.8,'dpsF',dpsTex,0xfafafa,null,[DF]);dev(DN,1.8,'dpsN',dpsTex,0xfafafa,null,[DN]);
+// pente
+box(17.6,.6,.5,0x8f969e,-1.9,5,4.7,'pente');BRK.forEach((b,i)=>box(.5,.6,.4,0xb87333,bx(i),4.5,4.6,'pente'));
+// barras
+box(10.8,1.2,.8,0x3d8fe0,-9.1,-9.3,1.5,'barN');box(10.4,.8,.7,mat(0xc9a24a,{metalness:.7,roughness:.35}),-9.1,-9.3,2.4,'barN');
+box(10.2,1.2,.8,0x1f9d4c,8.3,-9.3,1.5,'barT');box(9.8,.8,.7,mat(0xc9a24a,{metalness:.7,roughness:.35}),8.3,-9.3,2.4,'barT');
+for(let i=0;i<11;i++){screw(-14+i*.98,-9.3,2.85,'barN');screw(3.7+i*.92,-9.3,2.85,'barT')}
+add(new T.CylinderGeometry(1.5,1.5,4,22),mat(0x9aa0a6),-12.9,15.2,3.1,'eletro');
+// fios
+const F=0x1d1d1f,N=0x3d8fe0,G=0x1f9d4c,C=0xc8261c;
+const wire=(pts,c,r,k)=>{const cu=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],p[2])),false,'centripetal');return add(new T.TubeGeometry(cu,pts.length*18,r,10,false),mat(c,{roughness:.45}),0,0,0,k)};
+const top=x=>[x,4.3,4.6],bot=x=>[x,-4.3,4.6];
+wire([[-13.5,16.5,3.4],[-13.5,12,3.4],[-13.6,7,3.8],[-13.6,5.3,4.4],top(DRL)],F,.28,'entF');
+wire([[-12.3,16.5,3.4],[-12.3,12,3.4],[-11.8,7,3.8],[-11.8,5.3,4.4],top(DRN)],N,.28,'entN');
+wire([[-12.9,16.5,2.4],[-13.3,12,2],[-17,10,1.3],[-19.4,7,1.2],[-19.4,-10,1.2],[-17,-11.9,1.2],[10,-11.9,1.2],[12.6,-11.2,1.4],[12.6,-9.8,1.9]],G,.28,'entT');
+wire([bot(DRL),[-13.7,-5.6,5.4],[-15.4,-6,5.6],[-16.6,-3,5.6],[-16.6,7.5,5.4],[-15,9.2,5.2],[-11.6,9.2,5.2],[-10.9,7,5],[-10.9,5.3,4.8]],F,.24,'drOut');
+wire([bot(DRN),[-11.9,-6,4.4],[-13,-7.8,3.2],[-13.7,-8.8,2.6]],N,.24,'drOut');
+const jF=wire([top(DRL),[-13.4,5.6,5.6],[-12.5,7,6.3],[6.5,7,6.3],[7.8,6.4,5.8],[DF,5.2,4.9],top(DF)],F,.24,'jF');
+const jN=wire([top(DRN),[-11.7,5.6,5.6],[-11.2,8.2,7],[8.8,8.2,7],[9.7,7.2,6.2],[DN,5.2,4.9],top(DN)],N,.24,'jN');
+wire([bot(DF),[DF,-5.8,4.5],[DF,-7.8,3.3],[DF,-8.85,2.7]],G,.22,'tF');
+wire([bot(DN),[DN,-5.8,4.5],[DN,-7.8,3.3],[DN,-8.85,2.7]],G,.22,'tN');
+BRK.forEach((b,i)=>{const x=bx(i);wire([bot(x),[x,-6,5.2],[x*.95,-11,5.3],[x*.8-1.5,-13.9,4.4]],C,.16,'circ')});
+for(let i=0;i<10;i++){const x=-12.8+.9*i;wire([[x,-8.85,2.6],[x,-10.2,2.8],[x*.95,-13.9,3.2]],N,.15,'circ');const y=3.9+.4*i;wire([[y,-8.85,2.6],[y,-10.4,2.9],[y-1.2,-13.9,3.2]],G,.15,'circ')}
+// espelho
+const E=new T.Group();S.add(E);const em=[];
+const emat=c=>{const m=mat(c,{transparent:true});em.push(m);return m};
+plate(43.6,25.6,29.4,5,0,.45,emat(WH),8.4,'esp',E);
+[[-20,11.4],[20,11.4],[-20,-11.4],[20,-11.4]].forEach(p=>{const s=add(screwG,emat(0x8d9399),p[0],p[1],8.95,'esp',E);s.rotation.x=Math.PI/2});
+const stk=(s,x)=>{const t=tex(128,128,(g,w,h)=>{g.fillStyle='#d8281b';g.fillRect(0,0,w,h);txt(g,s,'800 22px Archivo,sans-serif','#fff',w/2,74)});const m=new T.MeshStandardMaterial({map:t,transparent:true});em.push(m);add(new T.PlaneGeometry(1.5,1.5),m,x,3.7,8.87,'esp',E)};
+stk('DR',DRX);['COZINHA','ILUM.','QUARTO','SALA','LAVAND.'].forEach((s,i)=>stk(s,bx(i)));stk('AR',bx(6));stk('DPS',(DF+DN)/2);
+// porta
+const D=new T.Group();D.position.set(24.3,0,10.25);S.add(D);
+box(48.6,30.6,.6,WH,-24.3,0,0,'porta',D);box(1.2,9,.7,0xe4e4e0,-46,0,.55,'porta',D);
+// estado
+let door=1,dT=1,esp=1,eT=1,showLb=true;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tog=(id,get,set,on,off)=>{const b=$(id);b.addEventListener('click',()=>{set(!get());b.setAttribute('aria-pressed',String(get()));b.textContent=get()?on:off})};
+tog('#bPorta',()=>door===1,v=>{door=v?1:0;if(!v){esp=0;$('#bEsp').setAttribute('aria-pressed','false');$('#bEsp').textContent='Com espelho'}},'Porta aberta','Porta fechada');
+tog('#bEsp',()=>esp===1,v=>{esp=v?1:0},'Sem espelho','Com espelho');
+tog('#bLb',()=>showLb,v=>{showLb=v},'Rótulos','Sem rótulos');
+// rótulos
+const LB=[['Entrada (do padrão)',[-13.2,11.5,3.6],-90,-30,0],['DR 25 A',[-12.7,2.3,8.1],-100,-60,0],['DPS novos',[9,2.3,8.1],80,-70,1],['Barra de neutro',[-9.1,-9.3,2.8],-80,70,0],['Barra de terra',[11.5,-9.3,2.8],80,70,0]];
+LB.forEach(l=>{const d=document.createElement('div');d.className='lb'+(l[4]?' n':'');d.textContent=l[0];$('#lbls').appendChild(d);l.el=d;l.ln=document.createElementNS(NS,'line');if(l[4])l.ln.setAttribute('class','n');ov.appendChild(l.ln);l.v=new T.Vector3(l[1][0],l[1][1],l[1][2])});
+const labels=(w,h)=>{const sc=w<560?.55:1,tb=$('.bar').offsetHeight+18;LB.forEach((l,i)=>{const inside=i>2;const vis=showLb&&dT>.6&&!(inside&&eT<.5);l.el.style.display=l.ln.style.display=vis?'':'none';if(!vis)return;
+ const p=l.v.clone().project(cam);const x=(p.x+1)/2*w,y=(1-p.y)/2*h;const bw=l.el.offsetWidth,bh=l.el.offsetHeight;
+ const lx=Math.min(Math.max(x+l[2]*sc,bw/2+6),w-bw/2-6),ly=Math.min(Math.max(y+l[3]*sc,bh/2+tb),h-bh/2-34);
+ l.el.style.transform='translate('+(lx-bw/2)+'px,'+(ly-bh/2)+'px)';
+ l.ln.setAttribute('x1',x);l.ln.setAttribute('y1',y);l.ln.setAttribute('x2',lx);l.ln.setAttribute('y2',ly)})};
+// câmera
+const front=()=>{const vf=cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*cam.aspect);const d=Math.max((cam.aspect<1.2?37:32)/Math.tan(hf),23/Math.tan(vf));const dir=new T.Vector3(-.2,.14,1).normalize();ctl.target.set(0,-.5,4);cam.position.copy(ctl.target).addScaledVector(dir,d);ctl.update()};
+const fit=()=>{const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+fit();front();
+let moved=false;ctl.addEventListener('start',()=>{moved=true});
+const ro=new ResizeObserver(()=>{fit();if(!moved)front()});ro.observe(view);
+$('#bCam').addEventListener('click',()=>{moved=false;front()});
+// seleção
+const rc=new T.Raycaster(),mv=new T.Vector2();let down=null;
+const shown=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mv,cam);
+ const hit=rc.intersectObjects(pick.filter(shown),false)[0];if(!hit)return;const k=hit.object.userData.k;clearSteps();hl=new Set([k]);soft=false;info(k,NEW.indexOf(k)>=0)});
+const clock=new T.Clock();
+const loop=()=>{requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,f=reduce?1:Math.min(1,dt*6);
+ dT+=(door-dT)*f;D.rotation.y=dT*2.9;eT+=(esp-eT)*f;E.position.set(0,eT*15,eT*22);E.visible=eT<.97;em.forEach(m=>m.opacity=1-eT*.85);
+ const a=reduce?.4:soft?.2+.16*Math.sin(t*3):.45+.3*Math.sin(t*5);
+ for(const m of pick){const on=hl.has(m.userData.k);m.material.emissive.setRGB(on?a:0,on?a*.72:0,on?a*.08:0)}
+ ctl.update();R.render(S,cam);labels(view.clientWidth,view.clientHeight)};
+$('#load').remove();loop();
+};
+if(window.THREE&&THREE.OrbitControls){try{init()}catch(err){$('#load').textContent='O 3D não abriu neste aparelho. O passo a passo ao lado continua valendo.'}}
+else $('#load').textContent='Não foi possível carregar o 3D. O passo a passo ao lado continua valendo.';
+}
+</script>
+</body>
+</html>
