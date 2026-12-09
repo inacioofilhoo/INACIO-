@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root{--bg:#ffffff;--card:#ffffff;--fg:#17202b;--mut:#5b6878;--line:#dfe4ea;--soft:#f4f6f9;
+    --ok:#1c7f4a;--okS:#e3f4ea;--warn:#a86200;--warnS:#fff1d6;--bad:#b3261e;--badS:#fbe4e2;--info:#1f5fa8;--infoS:#e4eefa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+  .wrap{max-width:1100px;margin:0 auto;padding:16px 14px 40px;display:grid;gap:18px}
+  header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}
+  h1{font-size:22px;margin:0} h2{font-size:17px;margin:0 0 8px} .mut{color:var(--mut);font-size:13px}
+  a{color:var(--info)}
+  .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .kpi{background:var(--soft);border-radius:10px;padding:14px}
+  .kpi b{display:block;font-size:34px;line-height:1.1}
+  .kpi span{font-size:13px;color:var(--mut)}
+  .chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em}
+  .s-ok{background:var(--okS);color:var(--ok)} .s-warn{background:var(--warnS);color:var(--warn)}
+  .s-bad{background:var(--badS);color:var(--bad)} .s-info{background:var(--infoS);color:var(--info)} .s-mut{background:var(--soft);color:var(--mut)}
+  .t-ok{color:var(--ok)} .t-warn{color:var(--warn)} .t-bad{color:var(--bad)} .t-info{color:var(--info)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:8px;align-content:start}
+  .card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .card .z{font-weight:700;font-size:16px}
+  .bar{position:relative;height:12px;border-radius:6px;background:var(--soft);overflow:visible}
+  .bar i{display:block;height:100%;border-radius:6px;background:var(--info)}
+  .bar i.ok{background:var(--ok)} .bar i.warn{background:var(--warn)} .bar i.bad{background:var(--bad)}
+  .bar em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg);border-radius:1px}
+  .row{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
+  .row span:first-child{color:var(--mut)}
+  .aviso{font-size:12.5px;background:var(--warnS);color:var(--warn);border-radius:6px;padding:6px 8px}
+  .legend{font-size:12.5px;color:var(--mut)}
+  .err{background:var(--badS);color:var(--bad);border-radius:8px;padding:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Andamento do inventário</h1><div class="mut" id="sub">carregando…</div></div>
+    <div class="mut"><span id="upd"></span> · <a id="lnkApp" href="#">voltar ao app</a></div>
+  </header>
+  <div id="msg"></div>
+  <section class="hero" id="hero"></section>
+  <p class="legend">Índice de prazo = linhas contadas ÷ linhas que já deveriam estar contadas agora, pelo cronograma. O índice do topo soma as frentes em andamento (e as vencidas com pendência). 100% = no prazo; acima, adiantado; abaixo, atrasado (tolerância de 5%). Na barra, o traço preto marca onde a frente deveria estar agora. Horários na aba Cronograma da planilha.</p>
+  <div id="rodadas"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const TOKEN = localStorage.getItem('inv_token') || '';
+const pct = v => v === null || v === undefined ? '–' : Math.round(v * 100) + '%';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CL = { 'CONCLUÍDO':'ok','ADIANTADO':'ok','NO PRAZO':'info','ATRASADO':'warn','PRAZO VENCIDO':'bad','NÃO COMEÇOU':'mut' };
+function desvio(ind){
+  if (ind === null || ind === undefined) return { txt:'sem janela iniciada', c:'mut' };
+  const d = Math.round((ind - 1) * 100);
+  if (d > 5) return { txt: d + '% adiantado', c:'ok' };
+  if (d < -5) return { txt: Math.abs(d) + '% atrasado', c:'bad' };
+  return { txt:'no prazo', c:'info' };
+}
+function card(f){
+  const c = CL[f.status] || 'mut', d = desvio(f.indice);
+  const bar = f.status === 'CONCLUÍDO' || f.status === 'ADIANTADO' ? 'ok' : f.status === 'ATRASADO' ? 'warn' : f.status === 'PRAZO VENCIDO' ? 'bad' : '';
+  const prevTxt = f.previsto === 0 && f.rod > 1 ? 'nada para recontar (até agora)' : f.feito + ' de ' + f.previsto + ' linhas';
+  return `<div class="card">
+    <div class="top"><span class="z">Zona ${esc(f.zona)}</span><span class="chip s-${c}">${f.status}</span></div>
+    <div class="mut">${esc(f.equipe)} · ${f.ini} → ${f.fim.slice(-5)}</div>
+    <div class="bar" title="realizado ${pct(f.real)} · previsto agora ${pct(f.esperado)}"><i class="${bar}" style="width:${Math.min(100, f.real * 100)}%"></i><em style="left:calc(${Math.min(100, f.esperado * 100)}% - 1px)"></em></div>
+    <div class="row"><span>Realizado</span><b>${pct(f.real)} · ${prevTxt}</b></div>
+    <div class="row"><span>Previsto agora</span><b>${pct(f.esperado)}</b></div>
+    <div class="row"><span>Índice de prazo</span><b class="t-${d.c}">${f.indice === null ? '–' : pct(f.indice) + ' · ' + d.txt}</b></div>
+    <div class="row"><span>Ritmo atual / necessário</span><b>${f.ritmo || '–'} / ${f.necessario ?? '–'} linhas/h</b></div>
+    <div class="row"><span>Previsão de término</span><b class="${f.atrasoMin > 0 ? 't-bad' : ''}">${f.falta === 0 ? (f.status === 'CONCLUÍDO' ? 'terminou ' + (f.previsao || '') : '–') : f.previsao ? f.previsao + (f.atrasoMin > 0 ? ' (' + f.atrasoMin + ' min depois do prazo)' : ' (dentro do prazo)') : '–'}</b></div>
+    ${f.ativos.length ? `<div class="mut">Contando agora: ${f.ativos.map(esc).join(', ')}</div>` : ''}
+    ${f.aviso.map(a => `<div class="aviso">${esc(a)}</div>`).join('')}
+  </div>`;
+}
+function render(d){
+  $('sub').textContent = (d.nome || 'Inventário') + ' · status ' + d.status + ' · rodada atual no app: ' + d.rodada + 'ª';
+  $('upd').textContent = 'atualizado ' + d.agora;
+  if (d.url) $('lnkApp').href = d.url;
+  const g = d.geral, dv = desvio(g.indice);
+  $('hero').innerHTML = `
+    <div class="kpi"><span>Índice de prazo agora</span><b class="t-${dv.c}">${pct(g.indice)}</b><span class="chip s-${dv.c}">${g.indice === null ? 'nenhuma frente em andamento' : dv.txt}</span><span style="display:block;margin-top:4px">${g.emAndamento.length ? 'Frentes em andamento: ' + g.emAndamento.join(' · ') : ''}</span></div>
+    ${g.rodadas.map(r => `<div class="kpi"><span>${r.rod}ª contagem</span><b>${r.previsto ? pct(r.feito / r.previsto) : '–'}</b><span>${r.feito} de ${r.previsto} linhas${r.rod > 1 ? ' (previsto cresce com a rodada anterior)' : ''}</span></div>`).join('')}
+    <div class="kpi"><span>Prazo final</span><b>${d.prazo ? d.prazo.slice(0, 5) : '–'}</b><span>${d.prazo ? d.prazo.slice(-5) + ' · faltam ' + d.horasPrazo + ' h' : ''}</span></div>`;
+  $('msg').innerHTML = g.semZona ? `<div class="aviso">${g.semZona} linhas da base estão em endereço sem zona definida e não entram no acompanhamento.</div>` : '';
+  $('rodadas').innerHTML = [1, 2, 3].map(r => {
+    const fs = d.frentes.filter(f => f.rod === r);
+    return fs.length ? `<section><h2>${r}ª contagem${r === 1 ? ' · cega' : r === 2 ? ' · cruzada (só divergentes)' : ' · decisão'}</h2><div class="grid">${fs.map(card).join('')}</div></section>` : '';
+  }).join('<div style="height:14px"></div>');
+}
+function carregar(){
+  if (!TOKEN) { $('msg').innerHTML = '<div class="err">Abra o app neste aparelho e faça login com o ID Maersk. Depois volte a este link.</div>'; return; }
+  google.script.run.withSuccessHandler(render).withFailureHandler(e => {
+    const m = String(e && e.message || e);
+    $('upd').textContent = /SESSAO/.test(m) ? '' : 'sem conexão — tentando de novo…';
+    if (/SESSAO/.test(m)) $('msg').innerHTML = '<div class="err">Sessão expirada. Abra o app, entre de novo e volte a este link.</div>';
+  }).andamento(TOKEN);
+}
+carregar();
+setInterval(() => { if (!document.hidden) carregar(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) carregar(); });
+</script>
+</body>
+</html>
