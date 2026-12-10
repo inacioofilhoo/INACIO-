@@ -1,0 +1,4 @@
+# Dados internos do projeto: ficam só na máquina local.
+config.local.sh
+cronograma.local.json
+*.local.*
