@@ -1,0 +1,61 @@
+# Repositório PÚBLICO. Nada de dado interno aqui.
+# Regra: código e documentação genérica entram; dados, relatórios e IDs ficam só no Mac.
+
+# --- Saídas e relatórios gerados -------------------------------------------
+saida/
+saidas/
+output/
+outputs/
+relatorios/
+*.pdf
+
+# --- Planilhas e exportações (estoque, IFS, POs, provisões) ---------------
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.ods
+# exceção: plano preventivo da empilhadeira (gerado de manual público, sem dado interno)
+!plano-preventivo-eev1500/Plano_Preventivo_EEV1500.xlsx
+
+# --- Dados brutos e bases --------------------------------------------------
+dados/
+data/
+base/
+*.sqlite
+*.db
+*.dump
+*.sql.gz
+
+# --- Apps Script / clasp (guardam scriptId e tokens) -----------------------
+.clasp.json
+.clasprc.json
+appsscript.json
+
+# --- Segredos e credenciais ------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+token*.json
+secrets/
+
+# --- Projetos internos que ficam fora do repo ------------------------------
+inventario-pec-simulador/
+estoque-3d/
+e2e-producao.js
+
+# --- Capturas de tela com dados reais ---------------------------------------
+**/exemplo-*.png
+**/print-*.png
+**/screenshot*.png
+
+# --- Ambiente --------------------------------------------------------------
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
