@@ -1,0 +1,10 @@
+# Dados da empresa: nunca versionar em repositório público
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.pdf
+*.pptx
+*.docx
+.env
+*.key
